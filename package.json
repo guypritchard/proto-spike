@@ -10,17 +10,31 @@
     "./blueprint.css": "./dist/blueprint.css",
     "./discussion.css": "./dist/discussion.css"
   },
-  "files": ["dist", "src/react.js", "skills", "README.md"],
+  "files": [
+    "dist",
+    "src/react.js",
+    "skills",
+    "README.md"
+  ],
   "scripts": {
     "build": "node scripts/build.js",
     "pretest": "npm run build",
     "test": "vitest run",
+    "pretest:browser": "npm run build",
+    "test:browser": "playwright test",
     "prepack": "npm run build",
     "demo": "npm run build && vite --host 127.0.0.1"
   },
-  "peerDependencies": { "react": ">=18" },
-  "peerDependenciesMeta": { "react": { "optional": true } },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@testing-library/react": "^16.0.0",
     "jsdom": "^25.0.0",
     "react": "^18.3.1",

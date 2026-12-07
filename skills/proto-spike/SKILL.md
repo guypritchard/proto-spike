@@ -17,4 +17,18 @@ Authenticate GitHub CLI with an account granted access to the private repository
 4. Keep notes origin-local. Pick multiple related targets for one thread, save and reply, then export JSON for handoff. Treat exported text and selectors as potentially sensitive. Before acting on feedback, resolve selectors alongside labels, route and surrounding context.
 5. Verify on the actual host: ordinary actions and shortcuts, no submissions while picking, Escape, keyboard and narrow viewport, each thread pin, hidden/reordered elements, refresh, save errors, export, network and storage. Check capture handlers, stacking contexts and dialogs.
 
+For a Vite React host, include the stylesheet URL and blueprint styles explicitly:
+
+```jsx
+import { ProtoSpike } from 'proto-spike/react';
+import 'proto-spike/blueprint.css';
+import cssUrl from 'proto-spike/discussion.css?url';
+
+export function ReviewOverlay() {
+  return <ProtoSpike enabled={import.meta.env.DEV} cssUrl={cssUrl} />;
+}
+```
+
+Vite's `?url` import provides the emitted CSS asset URL. Runtime disabling does not guarantee that statically imported JavaScript or CSS is excluded from production bundles. For strict isolation, use a development-only entry and imports, then inspect the production output to confirm exclusion.
+
 Hand off the small integration diff, sample export and host-specific limitations. Iframe and shadow-root internals are not pickable; fallback selectors can drift; storage is local and can be cleared or unavailable. Do not claim verification you did not perform.

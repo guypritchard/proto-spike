@@ -20,6 +20,8 @@ npm run demo
 
 Open the `/demo/` URL printed by Vite. Select a reviewer and save normally; then open UX notes, pick multiple elements, write a note and export JSON. `npm test` runs the targeted tests; `npm run build` generates the distributable. Node 20 or newer is recommended.
 
+For browser regression tests, run `npx playwright install chromium` once, then `npm run test:browser`. This starts a loopback-only Vite server and tests a synthetic React StrictMode fixture, not your application. Each test uses an isolated browser context and fixture-only data. CI runs the same Chromium tests; they do not replace the actual-host checks in the integration guide.
+
 For an existing app, install from an authenticated private clone (for example, `npm install /path/to/proto-spike` after running its build), or copy the built `dist/` assets into your local demo. Do not expose the tool in production unintentionally. See [integration](docs/integration.md) and [agent skill](docs/agent-skill.md).
 
 ## Plain JavaScript

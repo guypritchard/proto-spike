@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 
 // Keep the supplied classic-script and extension sources untouched. Generate a
 // module from that same implementation, adding ownership and cleanup.
-let source = await readFile(new URL('../research/overlay/discussion.js', import.meta.url), 'utf8');
+let source = (await readFile(new URL('../research/overlay/discussion.js', import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
 function replace(from, to) {
   if (!source.includes(from)) throw new Error(`Upstream overlay changed: ${from.slice(0, 60)}`);
   source = source.replace(from, to);

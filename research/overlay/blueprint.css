@@ -1,0 +1,42 @@
+[data-ux-proposed] {
+  --blue:#194f9d;
+  color:var(--blue);
+  position:relative;
+  border:1px dashed #4c80b8;
+  background-color:#f0f7ff;
+  background-image:linear-gradient(#6190c41c 1px,transparent 1px),linear-gradient(90deg,#6190c41c 1px,transparent 1px);
+  background-size:18px 18px;
+  border-radius:0;
+}
+
+[data-ux-proposed]:before,[data-ux-proposed]:after {
+  content:'+';
+  position:absolute;
+  font:20px/1 monospace;
+  color:#2863a7;
+  pointer-events:none;
+}
+
+[data-ux-proposed]:before {
+  left:-6px;
+  top:-11px;
+}
+
+[data-ux-proposed]:after {
+  right:-6px;
+  bottom:-10px;
+}
+
+[data-ux-proposed] button,[data-ux-proposed] select,[data-ux-proposed] textarea {
+  color:#174c92;
+  border:1px solid #6289b6;
+  border-radius:2px;
+  background:#fff;
+}
+
+[data-ux-proposed] .action {
+  background:#1c519b;
+  color:white;
+}
+
+

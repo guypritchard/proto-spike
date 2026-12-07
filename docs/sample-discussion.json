@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "proposal": "Proto Spike demo",
+  "proposalKey": "demo-handoff",
+  "path": "/demo/",
+  "exportedAt": "2026-12-07T16:27:22.839Z",
+  "threads": [
+    {
+      "id": "6176cf40-cd00-4c22-add8-7a529310f33d",
+      "targets": [
+        {
+          "selector": "#reviewer",
+          "label": "Reviewer",
+          "tag": "select",
+          "view": "",
+          "path": "/demo/"
+        },
+        {
+          "selector": "#save",
+          "label": "Save assignment",
+          "tag": "button",
+          "view": "",
+          "path": "/demo/"
+        }
+      ],
+      "context": {
+        "title": "Proto Spike demo",
+        "path": "/demo/"
+      },
+      "entries": [
+        {
+          "id": "11e5be2d-b9b2-4e85-9f2e-1605dde5678f",
+          "at": "2026-12-07T16:27:22.305Z",
+          "text": "Could we clarify who receives the handoff before saving the assignment?"
+        },
+        {
+          "id": "5c26e20f-6c9a-47db-8550-303c7971ffd9",
+          "at": "2026-12-07T16:27:22.372Z",
+          "text": "Good idea. Add a short hint beside the reviewer field."
+        }
+      ]
+    }
+  ]
+}

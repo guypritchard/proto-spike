@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Local UX discussion",
+  "version": "1.0.0",
+  "description": "Click the toolbar action to annotate this tab locally.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {"default_title": "Enable UX notes on this tab"},
+  "background": {"service_worker": "enable.js"},
+  "web_accessible_resources": [{
+    "resources": ["overlay/discussion.css"],
+    "matches": ["<all_urls>"]
+  }]
+}

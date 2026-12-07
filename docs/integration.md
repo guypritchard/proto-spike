@@ -1,0 +1,11 @@
+# Integration
+
+Choose the original unpacked extension (`research/README.md`) to try a host without changing source; use the generated module for a demo shell or the optional React component for a React host. Build with `npm run build`; deploy `dist/discussion.css` beside `dist/index.js`, or provide `cssUrl` pointing to the deployed stylesheet. Package CSS imports need bundler support. The original classic script remains available in `research/overlay/` and loads its sibling CSS; it is independent of the module API.
+
+Load blueprint CSS and add `data-ux-proposed` only to proposed regions. This visible treatment is the WIP state. Keep normal controls, handlers and semantics; do not add product reducers, endpoints, records or approval states for notes. Scope loading and mounting to explicit local/demo opt-in. Remove the styling marker only as a deliberate product decision, never silently as part of a review handoff.
+
+Prefer existing unique IDs. Use `data-ux-id` where identity drifts, with stable record keys in repeated lists; use `data-ux-view` for distinct workflow states sharing markup. Anchors record selector, label, tag, route and view; structural fallback can drift. Hash routes starting `#/` are included; query strings are not. Use view keys to distinguish workflows where appropriate.
+
+On the real host, verify ordinary actions, keyboard shortcuts and focus before and after mounting. Pick an input and submit action into one thread without triggering product writes. Cancel with Escape. Close and reopen from each pin, switch tabs, hide panels and reorder rows; verify pins follow intended targets. Refresh, reply and export; check both targets and entries. Exercise keyboard picking and narrow screens. Check capture handlers, stacking contexts, native dialogs, network requests and storage. Overlay actions must not hit product APIs.
+
+All notes live in origin-local browser storage; all threads in the namespace export together, including other routes. Storage errors are shown; keep the page open to preserve unsaved drafts. Export JSON and handle it as potentially sensitive review feedback. Before changing source from an export, resolve each selector alongside its label, route and surrounding context. Deliver the integration diff, sample export and host-specific limitations.

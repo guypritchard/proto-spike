@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proto Spike demo</title>
+  <link rel="stylesheet" href="../dist/blueprint.css">
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #19242e; }
+    main { max-width: 48rem; margin: 3rem auto; padding: 0 1rem; }
+    section { padding: 1.25rem; }
+    label, select, button { font: inherit; }
+    :focus-visible { outline: 3px solid #e48616; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Review handoff</h1>
+  <p>These proposed controls use the blueprint treatment. Their ordinary interactions still work.</p>
+  <section data-ux-proposed data-ux-id="handoff">
+    <label for="reviewer">Reviewer</label>
+    <select id="reviewer"><option>Alex</option><option>Sam</option></select>
+    <button id="save">Save assignment</button>
+    <p id="result" role="status"></p>
+  </section>
+</main>
+<script type="module">
+  import { mountDiscussion } from '../dist/index.js';
+  document.querySelector('#save').addEventListener('click', () => {
+    document.querySelector('#result').textContent = `Assigned to ${document.querySelector('#reviewer').value}.`;
+  });
+  mountDiscussion({ proposal: 'demo-handoff' });
+</script>
+</body>
+</html>

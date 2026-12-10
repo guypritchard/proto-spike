@@ -9,13 +9,10 @@ React controls, and add local discussion threads to a demo. Pick multiple
 elements for one note, reply, and export JSON for a handoff. Review is opt-in;
 it is not a product workflow or approval system.
 
-![Proto Spike controls gallery](docs/images/proto-spike-gallery.png)
+![Prototype panel with host-owned color and file controls](docs/images/proto-spike-panel.png)
 
-The gallery includes a Control Workshop for tuning constrained examples and
-copying a handoff. These screenshots are from the local prototype, not a
-promise of a hosted service.
-
-![Control Workshop editor, preview and handoff](docs/images/proto-spike-workshop.png)
+The gallery includes a prototype panel for host-owned controls. The screenshot
+is from the local prototype, not a promise of a hosted service.
 
 ## Retrieve and run
 
@@ -68,10 +65,14 @@ review.destroy();
 ```
 
 ```html
-<section data-ux-proposed data-ux-id="handoff-panel">
+<section class="ps-prototype-panel" aria-label="Handoff prototype" data-ux-id="handoff-panel">
+  <div class="ps-prototype-panel__header"><span class="ps-prototype-panel__legend">Prototype · WIP</span></div>
   <!-- normal host controls and handlers -->
 </section>
 ```
+
+Load `proto-spike/controls.css` for this shell. Unlike `data-ux-proposed`,
+the shell does not style descendants, so custom controls retain host styling.
 
 `proposal` defaults to `default` and partitions notes by origin; use a stable, non-sensitive key. `cssUrl` optionally overrides the default URL of the adjacent `discussion.css` asset, useful when the bundler does not copy that file. Serve it from the same trusted origin. Only one overlay may be mounted per document; a second mount throws. `destroy()` is idempotent and removes listeners, observer, pending paint and UI, not saved notes.
 
@@ -102,7 +103,18 @@ Import `Button`, `TextInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch
 
 `Disclosure` takes `summary` and children; compose multiple disclosures for a group. Label `Progress` and omit `value` for indeterminate progress. `SearchInput` supports `value`/`defaultValue` and `onValueChange`; filtering belongs to the caller. `Breadcrumbs` takes `items` of `{label, href}` with the final item current. `SegmentedControl` is a single-choice native radio group, taking `label`, `options` (`value`, `label`, optional `disabled`), `value`/`defaultValue` and `onValueChange`. `Pagination` takes a valid one-based `page`, positive `pageCount` and `onPageChange`; the caller owns page state.
 
-The gallery's [Control Workshop](http://127.0.0.1:5173/gallery/#workshop) tunes a few known controls and offers selectable JSX and an agent brief. Clipboard failure is reported with manual-copy text. It does not execute user code, generate novel behavior or guarantee production readiness; implement and test new behavior with an agent and validate the actual host. React remains an optional peer; the core module does not import it.
+For arbitrary host-owned controls, use the [Prototype panel](http://127.0.0.1:5173/gallery/#prototype-panel):
+
+```jsx
+import { PrototypePanel } from 'proto-spike/controls';
+import 'proto-spike/controls.css';
+
+<PrototypePanel title="Appearance" description="Explore a color." data-ux-id="appearance">
+  <label>Color <input type="color" name="color" /></label>
+</PrototypePanel>
+```
+
+The semantic section forwards its ref and HTML props, including stable anchors and accessible labels. Title and description are optional; without a title or provided label it is named “Prototype”. Children and their state, events and styling remain host-owned. The shell does not add `data-ux-proposed`: add that marker deliberately only when its broader descendant styling is wanted. The panel does not enable review.
 
 ## Limitations and privacy
 

@@ -1,3 +1,13 @@
+/* The panel styles only its own shell; arbitrary children retain host styling. */
+.ps-prototype-panel {
+  box-sizing:border-box; border:1px dashed #6289b6; padding:1.25rem;
+  background-color:#f7fbff;
+  background-image:linear-gradient(#dce9f5 1px, transparent 1px), linear-gradient(90deg, #dce9f5 1px, transparent 1px);
+  background-size:20px 20px;
+}
+.ps-prototype-panel__header { margin-bottom:1rem; color:#174c92; }
+.ps-prototype-panel__header h3, .ps-prototype-panel__header p { margin:.35rem 0 0; }
+.ps-prototype-panel__legend { display:inline-block; border:1px dashed #6289b6; background:#fff; padding:.2rem .5rem; font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
 /* Controls are styled only within an explicitly proposed region. */
 [data-ux-proposed] .ps-button, [data-ux-proposed] .ps-input, [data-ux-proposed] .ps-tablist button {
   box-sizing:border-box; font:inherit; color:#174c92; background:#fff; border:1px solid #6289b6; border-radius:2px; padding:.6rem .8rem;

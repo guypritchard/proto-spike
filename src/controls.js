@@ -6,6 +6,21 @@ const element = (tag, name, defaults = {}) => forwardRef(function Control({ clas
   return h(tag, { ...defaults, ...props, ref, className: classes(`ps-${name}`, className) });
 });
 
+/** A WIP shell for arbitrary host-owned content, without styling its descendants. */
+export const PrototypePanel = forwardRef(function PrototypePanel({ title, description, children, className, ...props }, ref) {
+  const id = useId();
+  const labelledBy = props['aria-labelledby'] || (props['aria-label'] ? undefined : title ? `${id}-title` : undefined);
+  const describedBy = props['aria-describedby'] || (description ? `${id}-description` : undefined);
+  return h('section', { ...props, ref, className: classes('ps-prototype-panel', className),
+    'aria-label': props['aria-label'] || (!labelledBy ? 'Prototype' : undefined),
+    'aria-labelledby': labelledBy, 'aria-describedby': describedBy },
+    h('div', { className: 'ps-prototype-panel__header' },
+      h('span', { className: 'ps-prototype-panel__legend' }, 'Prototype · WIP'),
+      title && h('h3', { id: `${id}-title` }, title),
+      description && h('p', { id: `${id}-description` }, description)),
+    children);
+});
+
 export const Button = forwardRef(function Button({ variant = 'default', className, type = 'button', ...props }, ref) {
   return h('button', { ...props, type, ref, className: classes('ps-button', `ps-button--${variant}`, className) });
 });

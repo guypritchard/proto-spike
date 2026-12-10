@@ -7,12 +7,12 @@ test('production gallery works under the repository base', async ({ page }) => {
   });
   await page.goto('/proto-spike/');
   await expect(page).toHaveURL(/\/proto-spike\/gallery\/$/);
-  await page.goto('/proto-spike/gallery/#workshop');
-  await expect(page.locator('#workshop')).toBeInViewport();
-  await page.getByLabel('Starting control').selectOption('TextInput');
-  await page.locator('#workshop').getByLabel('Label', { exact: true }).fill('Review title');
-  await expect(page.locator('[data-ux-id="workshop-preview"]').getByLabel('Review title')).toBeVisible();
-  await expect(page.getByLabel('Generated JSX')).toHaveValue(/Review title/);
+  await page.goto('/proto-spike/gallery/#prototype-panel');
+  await expect(page.locator('#prototype-panel')).toBeInViewport();
+  const panel = page.locator('[data-ux-id="appearance-panel"]');
+  await panel.getByLabel('Accent color').fill('#ff0000');
+  await panel.getByRole('button', { name: 'Save appearance' }).click();
+  await expect(panel.locator('p[role="status"]')).toHaveText('Saved color: #ff0000');
   await expect(page.locator('link[rel="stylesheet"]')).not.toHaveCount(0);
   const overview = page.getByRole('tab', { name: 'Overview' });
   await overview.focus();

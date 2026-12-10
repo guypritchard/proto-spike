@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ProtoSpike } from '../src/react.js';
 import { Button, TextInput, Textarea, Select, Checkbox, Radio, Switch, Range, Field, Card, Badge, Alert, Tabs, Dialog, Table, Disclosure, Progress, SearchInput, Breadcrumbs, SegmentedControl, Pagination } from '../src/controls.js';
-import { Workshop } from './Workshop.jsx';
+import { PanelExample } from './PanelExample.jsx';
 import '../dist/blueprint.css';
 import '../src/controls.css';
 import discussionCss from '../dist/discussion.css?url';
@@ -42,7 +42,7 @@ function App() {
       <p className="sidebar-label">FIELD GUIDE <span>01 — 06</span></p>
       <nav aria-label="Gallery sections">
         <a href="#start">Introduction</a><a href="#buttons">Buttons</a><a href="#forms">Form controls</a>
-        <a href="#choices">Choices</a><a href="#feedback">Feedback &amp; data</a><a href="#tabs">Tabs</a><a href="#dialog">Dialog</a><a href="#more-controls">More controls</a><a href="#workshop">Control Workshop</a>
+        <a href="#choices">Choices</a><a href="#feedback">Feedback &amp; data</a><a href="#tabs">Tabs</a><a href="#dialog">Dialog</a><a href="#more-controls">More controls</a><a href="#prototype-panel">Prototype panel</a>
       </nav>
       <div className="sidebar-note">A small toolkit for<br/><strong>unfinished ideas.</strong></div>
     </aside>
@@ -95,7 +95,7 @@ function App() {
             <Pagination page={page} pageCount={3} onPageChange={setPage} />
           </div>
         </Example>
-        <Workshop />
+        <PanelExample />
         <footer>PROTO SPIKE <span> / </span> IDEAS ARE MEANT TO BE DISCUSSED.</footer>
       </div>
     </main>

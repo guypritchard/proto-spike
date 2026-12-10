@@ -2,9 +2,34 @@
 import React, { createRef } from 'react';
 import { render, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Button, Field, TextInput, Tabs, Disclosure, Progress, SearchInput, Breadcrumbs, SegmentedControl, Pagination } from '../src/controls.js';
+import { Button, Field, TextInput, Tabs, Disclosure, Progress, SearchInput, Breadcrumbs, SegmentedControl, Pagination, PrototypePanel } from '../src/controls.js';
 
 afterEach(cleanup);
+it('hosts arbitrary uncontrolled children, events, forms, anchors and accessible names', () => {
+  const ref = createRef();
+  const submit = vi.fn(event => event.preventDefault());
+  const click = vi.fn();
+  render(React.createElement('form', { onSubmit: submit },
+    React.createElement(PrototypePanel, { ref, title: 'Custom', description: 'Try it', 'data-ux-id': 'stable', className: 'host-class' },
+      React.createElement('label', null, 'Custom input', React.createElement('input', { name: 'custom', defaultValue: 'initial', onChange: click })),
+      React.createElement('button', { type: 'submit' }, 'Submit')),
+    React.createElement(PrototypePanel, { title: 'Custom' }),
+    React.createElement(PrototypePanel, { 'aria-label': 'Explicit' })));
+  const panel = screen.getAllByRole('region', { name: 'Custom' });
+  expect(ref.current).toBe(panel[0]);
+  expect(panel[0].getAttribute('data-ux-id')).toBe('stable');
+  expect(panel[0].classList.contains('host-class')).toBe(true);
+  expect(panel[0].hasAttribute('data-ux-proposed')).toBe(false);
+  expect(panel[0].textContent).toContain('Prototype · WIP');
+  expect(panel[0].getAttribute('aria-labelledby')).not.toBe(panel[1].getAttribute('aria-labelledby'));
+  expect(document.getElementById(panel[0].getAttribute('aria-describedby')).textContent).toBe('Try it');
+  expect(screen.getByRole('region', { name: 'Explicit' })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Custom input'), { target: { value: 'changed' } });
+  expect(click).toHaveBeenCalled();
+  expect(screen.getByLabelText('Custom input').value).toBe('changed');
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  expect(submit).toHaveBeenCalledOnce();
+});
 it('forwards native props and refs and connects field descriptions', () => {
   const ref = createRef();
   render(React.createElement(Field, { id: 'name', label: 'Name', hint: 'Hint', error: 'Required' },

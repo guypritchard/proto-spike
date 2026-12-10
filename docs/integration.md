@@ -20,7 +20,7 @@ Load blueprint CSS and add `data-ux-proposed` only to proposed regions. This vis
 
 For React prototypes, `proto-spike/controls` and `proto-spike/controls.css` provide optional native-based controls; import blueprint CSS as well and scope both to proposed regions. See the `/gallery/` route and README for the API and live examples. Controls do not enable the review overlay; mount `ProtoSpike` separately and explicitly when desired.
 
-The gallery-only Control Workshop offers constrained starting templates and a copyable handoff, not arbitrary code execution or production-ready component generation. New behavior still requires implementation, tests and actual-host validation. Keep preview and host proposal anchors stable and styling opt-in.
+For arbitrary React children, import `PrototypePanel` from `proto-spike/controls` and `proto-spike/controls.css`. Supply optional `title`, `description`, a stable `data-ux-id`, and normal section props or a ref. It provides a visible WIP shell without altering child behavior or styling. It does not add `data-ux-proposed`; deliberately opt into that marker only if its broader descendant styles are desired. See the README for React and equivalent plain HTML. Mount review separately.
 
 Prefer existing unique IDs. Use `data-ux-id` where identity drifts, with stable record keys in repeated lists; use `data-ux-view` for distinct workflow states sharing markup. Anchors record selector, label, tag, route and view; structural fallback can drift. Hash routes starting `#/` are included; query strings are not. Use view keys to distinguish workflows where appropriate.
 

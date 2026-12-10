@@ -38,7 +38,7 @@ function App() {
   const [page, setPage] = useState(1);
   return <div className="layout">
     <aside className="sidebar">
-      <a className="brand" href="/demo/">PROTO<span> / </span>SPIKE</a>
+      <a className="brand" href="#start">PROTO<span> / </span>SPIKE</a>
       <p className="sidebar-label">FIELD GUIDE <span>01 — 06</span></p>
       <nav aria-label="Gallery sections">
         <a href="#start">Introduction</a><a href="#buttons">Buttons</a><a href="#forms">Form controls</a>
@@ -51,7 +51,7 @@ function App() {
         <div className="eyebrow">PROTO SPIKE / COMPONENT LIBRARY <span>V 0.1</span></div>
         <h1>Make the idea<br/><em>visible.</em></h1>
         <p>Functional controls for work in progress. Sketch a direction, try the interaction, and invite a conversation—without mistaking the prototype for a finished product.</p>
-        <div className="intro-meta"><span>● &nbsp; WIP BY DESIGN</span><a href="/demo/">Explore the original demo ↗</a></div>
+        <div className="intro-meta"><span>● &nbsp; WIP BY DESIGN</span>{import.meta.env.DEV && <a href="/demo/">Explore the original demo ↗</a>}</div>
       </header>
       <div className="content">
         <section className="getting-started">

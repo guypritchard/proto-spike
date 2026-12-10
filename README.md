@@ -1,11 +1,21 @@
 # Proto Spike
 
+**Make an unfinished idea visible. Discuss it without changing the product.**
+
 A small, opt-in kit for showing work-in-progress UI in blueprint styling and discussing it locally. The blueprint CSS **is** the Vibed/WIP state: there is no separate lifecycle or approval system. It does not change host behavior or product data. The original research, working reference demo and unpacked extension remain in `research/`.
 
-![Proto Spike demo](docs/images/proto-spike-hero.png)
-![Local discussion](docs/images/proto-spike-discussion.png)
+Use the optional blueprint styling to identify proposed UI, explore native-based
+React controls, and add local discussion threads to a demo. Pick multiple
+elements for one note, reply, and export JSON for a handoff. Review is opt-in;
+it is not a product workflow or approval system.
 
-The screenshots show the local demo with an example note and reply.
+![Proto Spike controls gallery](docs/images/proto-spike-gallery.png)
+
+The gallery includes a Control Workshop for tuning constrained examples and
+copying a handoff. These screenshots are from the local prototype, not a
+promise of a hosted service.
+
+![Control Workshop editor, preview and handoff](docs/images/proto-spike-workshop.png)
 
 ## Retrieve and run
 
@@ -24,16 +34,35 @@ For browser regression tests, run `npx playwright install chromium` once, then `
 
 For an existing app, install from an authenticated private clone (for example, `npm install /path/to/proto-spike` after running its build), or copy the built `dist/` assets into your local demo. Do not expose the tool in production unintentionally. See [integration](docs/integration.md) and [agent skill](docs/agent-skill.md).
 
-CI package artifacts and the versioning policy are described in [releasing](docs/releasing.md); no registry publishing is configured.
+CI builds an `npm-package` workflow artifact containing a `.tgz` and `pack.json`.
+An authorized repository user can download it from a successful workflow run
+and install the downloaded file with `npm install ./proto-spike-<version>.tgz`.
+No npm registry publishing or GitHub Releases automation is configured; a
+release download should not be assumed. See [releasing](docs/releasing.md).
+
+The [static gallery build and guarded Pages workflow](docs/hosting.md) are
+prepared for a possible public gallery, not deployed or enabled. A Pages site
+may be public even if this repository is private; publication needs explicit
+owner approval.
+
+### Agent skill
+
+From an authenticated clone, retrieve and read
+[`skills/proto-spike/SKILL.md`](skills/proto-spike/SKILL.md). To install it
+for an agent that supports a skills directory, copy the complete
+`skills/proto-spike/` directory to that agent's configured skills location;
+consult the agent's instructions for its location. The npm tarball also includes
+the skill. Adapt its checks to the actual host.
 
 ## Plain JavaScript
 
 ```js
 import { mountDiscussion } from 'proto-spike';
 import 'proto-spike/blueprint.css'; // bundler-supported CSS import
+import cssUrl from 'proto-spike/discussion.css?url'; // Vite emits the asset
 
 // Only invoke in an explicitly enabled local demo, after document.body exists.
-const review = mountDiscussion({ proposal: 'review-handoff' });
+const review = mountDiscussion({ proposal: 'review-handoff', cssUrl });
 // On teardown:
 review.destroy();
 ```
@@ -53,20 +82,19 @@ React is an optional peer dependency, not needed for plain JavaScript.
 ```jsx
 import { ProtoSpike } from 'proto-spike/react';
 import 'proto-spike/blueprint.css';
+import cssUrl from 'proto-spike/discussion.css?url';
 
 function Demo() {
   return <>
     <section data-ux-proposed data-ux-id="handoff-panel">Proposed controls</section>
-    <ProtoSpike enabled={import.meta.env.DEV} proposal="review-handoff" />
+    <ProtoSpike enabled={import.meta.env.DEV} proposal="review-handoff" cssUrl={cssUrl} />
   </>;
 }
 ```
 
-`enabled` defaults to false. Mount the component once; effects clean up on disable, option changes, unmount and React StrictMode remounts. Server rendering emits nothing; the overlay mounts client-side. Set `cssUrl` if asset handling requires it.
+`enabled` defaults to false. Mount the component once; effects clean up on disable, option changes, unmount and React StrictMode remounts. Server rendering emits nothing; the overlay mounts client-side. The `?url` syntax shown is Vite-specific; other bundlers need their own asset URL handling. A runtime flag alone does not guarantee exclusion from production bundles; see the integration guide.
 
 ### Optional React controls
-
-![Proto Spike controls gallery form examples](docs/images/proto-spike-gallery.png)
 
 Run `npm run demo` and open [the controls gallery](http://127.0.0.1:5173/gallery/) to try the examples.
 
@@ -75,8 +103,6 @@ Import `Button`, `TextInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch
 `Disclosure` takes `summary` and children; compose multiple disclosures for a group. Label `Progress` and omit `value` for indeterminate progress. `SearchInput` supports `value`/`defaultValue` and `onValueChange`; filtering belongs to the caller. `Breadcrumbs` takes `items` of `{label, href}` with the final item current. `SegmentedControl` is a single-choice native radio group, taking `label`, `options` (`value`, `label`, optional `disabled`), `value`/`defaultValue` and `onValueChange`. `Pagination` takes a valid one-based `page`, positive `pageCount` and `onPageChange`; the caller owns page state.
 
 The gallery's [Control Workshop](http://127.0.0.1:5173/gallery/#workshop) tunes a few known controls and offers selectable JSX and an agent brief. Clipboard failure is reported with manual-copy text. It does not execute user code, generate novel behavior or guarantee production readiness; implement and test new behavior with an agent and validate the actual host. React remains an optional peer; the core module does not import it.
-
-![Control Workshop editor, live preview and generated handoff](docs/images/proto-spike-workshop.png)
 
 ## Limitations and privacy
 

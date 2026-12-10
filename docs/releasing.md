@@ -1,27 +1,47 @@
-# Versioned package artifacts
+# Downloadable versioned releases
 
-CI uses GitVersion 6.4.0 with full Git history and tags. Untagged main commits
-produce `dev` prereleases (normally the next patch after the last release);
-branch and pull request builds also require prerelease SemVer. GitVersion's
-commit-message increment rules can change the next version. The checked-in
-package version is not the release authority.
+CI uses GitVersion 6.4.0 with full history. Untagged main builds normally receive
+the next patch `dev` prerelease; other branches and pull requests also require
+prerelease SemVer. Commit messages can affect increments. The checked-in package
+version is not the release authority.
 
-A stable release is identified by a `vX.Y.Z` tag. After reviewing the intended
-commit on main and choosing a version, an authorized maintainer creates and
-pushes that tag explicitly. CI does not create or move tags. Tag builds fail if
-the tag is not exactly `vX.Y.Z` or GitVersion's SemVer does not match it.
-Review existing tags before selecting a new version; protect tags according to
-your repository policy.
+After reviewing and merging the intended commit on main, an authorized maintainer
+chooses a new stable version, checks existing tags and releases, then runs:
 
-CI tests the checked-out commit, then changes the package and lockfile versions
-only in its disposable workspace. `npm pack` runs the existing prepack build
-once, and CI checks its JSON file list, all declared exports, and tarball
-integrity before uploading the `.tgz` and `pack.json` as the `npm-package`
-workflow artifact. The workflow run, commit/ref and GitVersion output provide
-the build provenance; this is not a signed provenance attestation. Pull requests
-use GitHub's merge checkout and receive no publishing secrets.
+```sh
+git switch main
+git pull --ff-only
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
 
-The package remains private and its name is unchanged. `private: true` permits
-local packing but prohibits npm publication. A registry choice (GitHub Packages
-or npmjs), package identity, access policy, credentials and a separate release
-workflow are still pending. No artifact is published by this pipeline.
+Replace `X.Y.Z` with the chosen numeric version. Protect release tags according
+to repository policy. CI does not create or move tags. A tag build fails unless
+the tag is stable `vX.Y.Z`, agrees with GitVersion, and points to a commit on
+the current main lineage. Do not retag an existing version.
+
+The normal CI checks run first. They stamp the version in a disposable workspace,
+pack once, verify the tarball and its manifest, and upload `npm-package`. The
+release job downloads that same run's artifact, rechecks its integrity and tag,
+creates a draft with generated notes, attaches the exact `.tgz` and `pack.json`,
+and publishes it. Workflow/run and commit metadata are useful provenance, but
+this is not a signed attestation. Pull requests and ordinary branch builds never
+run the release job or receive its write permission. Only the release job has
+`contents: write` and uses the built-in `GITHUB_TOKEN`; no registry secret or PAT
+is needed. Repository Actions settings must permit this token permission.
+
+If interrupted, rerun the failed tag workflow from Actions. Existing identical
+assets are retained, missing assets attached, and a draft completed. Different
+assets or a changed tag fail rather than being overwritten. Investigate such
+conflicts manually; never move a published release tag. Tag serialization does
+not prevent external actors changing releases or tags: restrict their permissions.
+
+Once a release exists, download its tarball from
+[GitHub Releases](https://github.com/guypritchard/proto-spike/releases/latest)
+and install it locally:
+
+```sh
+npm install ./proto-spike-X.Y.Z.tgz
+```
+
+The package remains `private: true`; there is no npm registry publication.

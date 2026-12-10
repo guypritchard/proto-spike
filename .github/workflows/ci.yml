@@ -7,6 +7,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.gitversion.outputs.semVer }}
+      commit: ${{ steps.identity.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,11 +33,16 @@ jobs:
         env:
           PACKAGE_VERSION: ${{ steps.gitversion.outputs.semVer }}
           CI_REF: ${{ github.ref }}
+      - name: Record tested commit
+        id: identity
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - run: npm ci
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - run: npm run build:gallery
+      - run: npm run test:gallery
       - name: Set workspace package version
         run: npm version "$PACKAGE_VERSION" --no-git-tag-version --ignore-scripts
         env:
@@ -53,3 +61,39 @@ jobs:
             artifacts/*.tgz
             artifacts/pack.json
           if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify commit is on main
+        env:
+          TESTED_COMMIT: ${{ needs.check.outputs.commit }}
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          test "$(git rev-parse HEAD)" = "$TESTED_COMMIT"
+          git merge-base --is-ancestor "$TESTED_COMMIT" refs/remotes/origin/main || { echo "Release commit is not on main" >&2; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: artifacts
+      - name: Publish verified artifact
+        run: node scripts/publish-release.js
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_VERSION: ${{ needs.check.outputs.version }}
+          TESTED_COMMIT: ${{ needs.check.outputs.commit }}
+          CI_REF: ${{ github.ref }}

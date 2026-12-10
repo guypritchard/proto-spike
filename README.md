@@ -38,8 +38,10 @@ For an existing app, install from a local clone (for example, `npm install /path
 CI builds an `npm-package` workflow artifact containing a `.tgz` and `pack.json`.
 An authorized repository user can download it from a successful workflow run
 and install the downloaded file with `npm install ./proto-spike-<version>.tgz`.
-No npm registry publishing or GitHub Releases automation is configured; a
-release download should not be assumed. See [releasing](docs/releasing.md).
+Stable tags also trigger automated downloadable GitHub Releases; see
+[releases](https://github.com/guypritchard/proto-spike/releases/latest) when one
+is available and [releasing](docs/releasing.md) for the process. No npm registry
+publishing is configured.
 
 The [static gallery build and guarded Pages workflow](docs/hosting.md) publish
 to the configured Pages site when an approved manual workflow succeeds.

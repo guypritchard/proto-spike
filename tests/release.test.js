@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { validateVersion } from '../scripts/release-version.js';
 import { validatePack } from '../scripts/verify-pack.js';
+import { publishRelease, validateRelease, validateRemoteTag } from '../scripts/publish-release.js';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 describe('release version policy', () => {
   it('accepts prereleases for branches and exact stable tags', () => {
@@ -15,6 +21,115 @@ describe('release version policy', () => {
       ['1.2.3+meta', 'refs/heads/main'], ['1.2.3-dev.01', 'refs/heads/main'],
       ['1.2.3', ''],
     ]) expect(() => validateVersion(version, ref)).toThrow();
+  });
+});
+
+describe('GitHub release publishing', () => {
+  const commit = 'a'.repeat(40);
+  const ref = 'refs/tags/v1.2.3';
+  const tagLine = `${commit}\t${ref}\n`;
+  it('requires an exact stable tag and verifies lightweight and annotated tag commits', () => {
+    expect(validateRelease('1.2.3', ref, commit)).toBe('v1.2.3');
+    expect(() => validateRelease('1.2.3', 'refs/heads/main', commit)).toThrow();
+    expect(() => validateRelease('1.2.4', ref, commit)).toThrow();
+    expect(() => validateRemoteTag(tagLine, ref, commit)).not.toThrow();
+    expect(() => validateRemoteTag(`${'b'.repeat(40)}\t${ref}\n${commit}\t${ref}^{}\n`, ref, commit)).not.toThrow();
+    expect(() => validateRemoteTag(`${commit}\t${ref}\n${'b'.repeat(40)}\t${ref}^{}\n`, ref, commit)).toThrow();
+  });
+
+  async function fixture(release, remote = tagLine) {
+    const directory = await mkdtemp(join(tmpdir(), 'release-test-'));
+    const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+    const bytes = Buffer.from('verified tarball');
+    const name = 'proto-spike-1.2.3.tgz';
+    const manifest = [{ name: pkg.name, version: '1.2.3', filename: name,
+      integrity: `sha512-${createHash('sha512').update(bytes).digest('base64')}`,
+      files: [...Object.values(pkg.exports).map(path => ({ path: path.slice(2) })), { path: 'README.md' }, { path: 'package.json' }, { path: 'skills/test.md' }] }];
+    await writeFile(join(directory, name), bytes);
+    await writeFile(join(directory, 'pack.json'), JSON.stringify(manifest));
+    const calls = [];
+    let current = release;
+    const run = (program, args) => {
+      calls.push([program, ...args]);
+      if (program === 'git') return remote;
+      if (args[0] === 'api') {
+        if (!current) { const error = new Error('not found'); error.stderr = 'HTTP 404'; throw error; }
+        return JSON.stringify(current);
+      }
+      if (args[1] === 'create') current = { tag_name: 'v1.2.3', draft: true, prerelease: false, assets: [] };
+      if (args[1] === 'download') {
+        const filename = args[args.indexOf('--pattern') + 1];
+        const dest = args[args.indexOf('--dir') + 1];
+        const asset = current.assets.find(item => item.name === filename);
+        writeFileSync(join(dest, filename), asset.bytes);
+      }
+      return '';
+    };
+    return { directory, calls, run, bytes, name };
+  }
+  const base = { tag_name: 'v1.2.3', draft: true, prerelease: false, assets: [] };
+  const invoke = f => publishRelease({ version: '1.2.3', ref, commit, directory: f.directory, run: f.run });
+  const cleanup = f => rm(f.directory, { recursive: true, force: true });
+
+  it('creates a draft, uploads both files, then publishes', async () => {
+    const f = await fixture(null);
+    try {
+      await invoke(f);
+      expect(f.calls.filter(c => c[2] === 'upload')).toHaveLength(2);
+      expect(f.calls.findIndex(c => c[2] === 'create')).toBeLessThan(f.calls.findIndex(c => c[2] === 'upload'));
+      expect(f.calls.at(-1)).toContain('--draft=false');
+    } finally { await cleanup(f); }
+  });
+  it('recovers a draft, skipping identical assets', async () => {
+    const f = await fixture(base);
+    base.assets = [{ name: f.name, bytes: f.bytes }];
+    try {
+      await invoke(f);
+      expect(f.calls.filter(c => c[2] === 'upload')).toHaveLength(1);
+      expect(f.calls.at(-1)).toContain('--draft=false');
+    } finally { base.assets = []; await cleanup(f); }
+  });
+  it('refuses a different existing asset without uploading or publishing', async () => {
+    const f = await fixture({ ...base, assets: [{ name: 'proto-spike-1.2.3.tgz', bytes: 'different' }] });
+    try {
+      await expect(invoke(f)).rejects.toThrow('Existing release asset differs');
+      expect(f.calls.some(c => c[2] === 'upload' || c[2] === 'edit')).toBe(false);
+    } finally { await cleanup(f); }
+  });
+  it('skips identical published assets and refuses a moved tag', async () => {
+    const f = await fixture({ ...base, draft: false });
+    const manifest = await readFile(join(f.directory, 'pack.json'));
+    const release = { ...base, draft: false, assets: [{ name: f.name, bytes: f.bytes }, { name: 'pack.json', bytes: manifest }] };
+    const g = await fixture(release);
+    try {
+      await invoke(g);
+      expect(g.calls.some(c => c[2] === 'upload' || c[2] === 'edit')).toBe(false);
+      const bad = await fixture(base, `${'b'.repeat(40)}\t${ref}`);
+      try { await expect(invoke(bad)).rejects.toThrow('Remote release tag'); }
+      finally { await cleanup(bad); }
+    } finally { await cleanup(f); await cleanup(g); }
+  });
+  it('propagates API failures instead of creating a release', async () => {
+    const f = await fixture(base);
+    try {
+      await expect(invoke({ ...f, run: (program) => {
+        if (program === 'git') return tagLine;
+        throw new Error('HTTP 403');
+      } })).rejects.toThrow('HTTP 403');
+    } finally { await cleanup(f); }
+  });
+  it('rejects tampered downloaded archives and unexpected release tarballs', async () => {
+    const f = await fixture(base);
+    try {
+      await writeFile(join(f.directory, f.name), 'tampered');
+      await expect(invoke(f)).rejects.toThrow('Downloaded tarball integrity mismatch');
+      expect(f.calls.some(c => c[0] === 'gh')).toBe(false);
+    } finally { await cleanup(f); }
+    const g = await fixture({ ...base, draft: false, assets: [{ name: 'other.tgz' }] });
+    try {
+      await expect(invoke(g)).rejects.toThrow('different package tarball');
+      expect(g.calls.some(c => c[2] === 'upload')).toBe(false);
+    } finally { await cleanup(g); }
   });
 });
 

@@ -22,3 +22,16 @@
 [data-ux-proposed] .ps-dialog::backdrop { background:#102b4db3; }
 [data-ux-proposed] .ps-table { border-collapse:collapse; width:100%; text-align:left; }
 [data-ux-proposed] .ps-table :is(th,td) { border-bottom:1px dashed #6289b6; padding:.6rem; }
+[data-ux-proposed] .ps-disclosure { border:1px dashed #6289b6; padding:.8rem; background:white; }
+[data-ux-proposed] .ps-disclosure summary { cursor:pointer; font-weight:700; }
+[data-ux-proposed] .ps-progress { accent-color:#1c519b; max-width:100%; }
+[data-ux-proposed] .ps-search, [data-ux-proposed] .ps-pagination { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+[data-ux-proposed] .ps-search .ps-input { flex:1 1 10rem; }
+[data-ux-proposed] .ps-breadcrumbs ol { display:flex; flex-wrap:wrap; gap:.5rem; list-style:none; padding:0; }
+[data-ux-proposed] .ps-breadcrumbs li + li::before { content:'/'; margin-right:.5rem; }
+[data-ux-proposed] .ps-segmented { border:0; padding:0; display:flex; flex-wrap:wrap; gap:.3rem; }
+[data-ux-proposed] .ps-segmented legend { font-weight:700; margin-bottom:.4rem; }
+[data-ux-proposed] .ps-segmented label { display:inline-flex; align-items:center; gap:.3rem; border:1px dashed #6289b6; padding:.6rem; background:white; }
+[data-ux-proposed] .ps-segmented label:has(input:checked) { border-color:#b02a83; color:#8c1b64; }
+[data-ux-proposed] .ps-segmented input { accent-color:#b02a83; }
+[data-ux-proposed] :is(.ps-disclosure summary,.ps-segmented input,.ps-breadcrumbs a):focus-visible { outline:3px solid #b02a83; outline-offset:2px; }

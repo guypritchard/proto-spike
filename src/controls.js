@@ -21,6 +21,68 @@ export const Badge = element('span', 'badge');
 export const Alert = element('div', 'alert', { role: 'status' });
 export const Table = element('table', 'table');
 
+export const Disclosure = forwardRef(function Disclosure({ summary, children, className, ...props }, ref) {
+  return h('details', { ...props, ref, className: classes('ps-disclosure', className) },
+    h('summary', null, summary), children);
+});
+export const Progress = element('progress', 'progress');
+
+/** Filtering is owned by the caller; onValueChange receives the updated string. */
+export const SearchInput = forwardRef(function SearchInput({ value, defaultValue = '', onValueChange, onChange, disabled, className, ...props }, ref) {
+  const [internal, setInternal] = useState(defaultValue);
+  const initialValue = useRef(defaultValue);
+  const inputRef = useRef(null);
+  useEffect(() => {
+    const form = inputRef.current?.form;
+    if (!form || value !== undefined) return;
+    const reset = event => {
+      queueMicrotask(() => {
+        if (!event.defaultPrevented) setInternal(initialValue.current);
+      });
+    };
+    form.addEventListener('reset', reset);
+    return () => form.removeEventListener('reset', reset);
+  });
+  const current = value === undefined ? internal : value;
+  function update(next) {
+    if (value === undefined) setInternal(next);
+    onValueChange?.(next);
+  }
+  return h('div', { className: classes('ps-search', className) },
+    h('input', { ...props, ref: node => {
+      inputRef.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    }, type: 'search', className: 'ps-input', disabled, value: current,
+      onChange: event => { update(event.target.value); onChange?.(event); } }),
+    h('button', { type: 'button', className: 'ps-button', disabled: disabled || !current,
+      'aria-label': 'Clear search', onClick: () => update('') }, 'Clear'));
+});
+
+export const Breadcrumbs = forwardRef(function Breadcrumbs({ items, label = 'Breadcrumb', className, ...props }, ref) {
+  return h('nav', { ...props, ref, 'aria-label': label, className: classes('ps-breadcrumbs', className) },
+    h('ol', null, items.map((item, index) => h('li', { key: index },
+      index === items.length - 1 ? h('span', { 'aria-current': 'page' }, item.label) : h('a', { href: item.href }, item.label)))));
+});
+
+/** Native radio group; options are {value, label, disabled?}. */
+export const SegmentedControl = forwardRef(function SegmentedControl({ label, options, name, value, defaultValue, onValueChange, disabled, className, ...props }, ref) {
+  const id = useId();
+  return h('fieldset', { ...props, ref, disabled, className: classes('ps-segmented', className) },
+    h('legend', null, label),
+    options.map(option => h('label', { key: option.value },
+      h('input', { type: 'radio', name: name || id, value: option.value, disabled: option.disabled,
+        ...(value !== undefined ? { checked: value === option.value } : { defaultChecked: defaultValue === option.value }),
+        onChange: () => onValueChange?.(option.value) }), h('span', null, option.label))));
+});
+
+export const Pagination = forwardRef(function Pagination({ page, pageCount, onPageChange, label = 'Pagination', className, ...props }, ref) {
+  return h('nav', { ...props, ref, 'aria-label': label, className: classes('ps-pagination', className) },
+    h(Button, { disabled: page <= 1, onClick: () => onPageChange(page - 1) }, 'Previous'),
+    h('span', { 'aria-live': 'polite' }, `Page ${page} of ${pageCount}`),
+    h(Button, { disabled: page >= pageCount, onClick: () => onPageChange(page + 1) }, 'Next'));
+});
+
 /** Pass the field's id to its control and its describedBy to aria-describedby. */
 export function Field({ id, label, hint, error, children, className }) {
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;

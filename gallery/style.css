@@ -51,3 +51,14 @@ footer { padding:3rem 0; font:700 .7rem ui-monospace,monospace; letter-spacing:.
   .review-bar { align-items:flex-start; flex-direction:column; }
   .sample { padding:1.25rem; }
 }
+.workshop-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem; }
+.workshop-editor,.workshop-output { display:grid; gap:.8rem; }
+.workshop-editor label,.workshop-output label { display:grid; gap:.3rem; font-weight:700; }
+.workshop-editor label:has(input[type="checkbox"]) { display:flex; align-items:center; }
+.workshop-editor :is(input:not([type="checkbox"]),select),.workshop-output textarea { width:100%; padding:.65rem; font:inherit; border:1px solid #6289b6; }
+.workshop-output { margin-top:2rem; }
+.workshop-output textarea { font: .8rem/1.5 ui-monospace,monospace; resize:vertical; }
+.workshop button { cursor:pointer; min-height:44px; }
+.workshop-output .row { display:flex; flex-wrap:wrap; gap:.6rem; }
+.workshop :is(button,input,select,textarea):focus-visible { outline:3px solid #b02a83; outline-offset:2px; }
+@media (max-width:760px) { .workshop-grid { grid-template-columns:1fr; } }

@@ -17,6 +17,8 @@ Authenticate GitHub CLI with an account granted access to the private repository
 4. Keep notes origin-local. Pick multiple related targets for one thread, save and reply, then export JSON for handoff. Treat exported text and selectors as potentially sensitive. Before acting on feedback, resolve selectors alongside labels, route and surrounding context.
 5. Verify on the actual host: ordinary actions and shortcuts, no submissions while picking, Escape, keyboard and narrow viewport, each thread pin, hidden/reordered elements, refresh, save errors, export, network and storage. Check capture handlers, stacking contexts and dialogs.
 
+The gallery Control Workshop can supply constrained control examples and a handoff brief. It does not implement novel behavior; apply host requirements, add tests and verify the real host.
+
 For a Vite React host, include the stylesheet URL and blueprint styles explicitly:
 
 ```jsx

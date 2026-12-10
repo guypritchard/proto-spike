@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ProtoSpike } from '../src/react.js';
-import { Button, TextInput, Textarea, Select, Checkbox, Radio, Switch, Range, Field, Card, Badge, Alert, Tabs, Dialog, Table } from '../src/controls.js';
+import { Button, TextInput, Textarea, Select, Checkbox, Radio, Switch, Range, Field, Card, Badge, Alert, Tabs, Dialog, Table, Disclosure, Progress, SearchInput, Breadcrumbs, SegmentedControl, Pagination } from '../src/controls.js';
+import { Workshop } from './Workshop.jsx';
 import '../dist/blueprint.css';
 import '../src/controls.css';
 import discussionCss from '../dist/discussion.css?url';
@@ -33,13 +34,15 @@ function App() {
   const [volume, setVolume] = useState(40);
   const [modal, setModal] = useState(false);
   const [count, setCount] = useState(0);
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
   return <div className="layout">
     <aside className="sidebar">
       <a className="brand" href="/demo/">PROTO<span> / </span>SPIKE</a>
       <p className="sidebar-label">FIELD GUIDE <span>01 — 06</span></p>
       <nav aria-label="Gallery sections">
         <a href="#start">Introduction</a><a href="#buttons">Buttons</a><a href="#forms">Form controls</a>
-        <a href="#choices">Choices</a><a href="#feedback">Feedback &amp; data</a><a href="#tabs">Tabs</a><a href="#dialog">Dialog</a>
+        <a href="#choices">Choices</a><a href="#feedback">Feedback &amp; data</a><a href="#tabs">Tabs</a><a href="#dialog">Dialog</a><a href="#more-controls">More controls</a><a href="#workshop">Control Workshop</a>
       </nav>
       <div className="sidebar-note">A small toolkit for<br/><strong>unfinished ideas.</strong></div>
     </aside>
@@ -82,6 +85,17 @@ function App() {
           <Button onClick={() => setModal(true)}>Open dialog</Button>
           <Dialog open={modal} onOpenChange={setModal} aria-labelledby="dialog-title"><h3 id="dialog-title">Share this idea?</h3><p>This is a local example. No data will be sent.</p><Button onClick={() => setModal(false)}>Close</Button></Dialog>
         </Example>
+        <Example id="more-controls" title="More common controls" description="Native disclosure, progress, search, navigation and single-choice radios. Search filtering and pagination are owned by the caller." code={`<Disclosure summary="Details">More context</Disclosure>\n<label htmlFor="progress">Upload progress</label><Progress id="progress" value={60} max={100} />\n<SearchInput aria-label="Search" value={query} onValueChange={setQuery} />\n<Breadcrumbs items={[{label: 'Home', href: '/'}, {label: 'Current'}]} />\n<SegmentedControl label="Density" options={[{value: 'a', label: 'Compact'}, {value: 'b', label: 'Spacious'}]} defaultValue="a" />\n<Pagination page={page} pageCount={3} onPageChange={setPage} />`}>
+          <div className="stack">
+            <Disclosure summary="Why prototype?"><p>Discuss the idea before committing to a design.</p></Disclosure>
+            <div><label htmlFor="upload-progress">Upload progress</label> <Progress id="upload-progress" value={60} max={100} /></div>
+            <div><label htmlFor="gallery-search">Search examples</label><SearchInput id="gallery-search" value={query} onValueChange={setQuery} /><p>Matching: {['Buttons', 'Forms', 'Tabs'].filter(item => item.toLowerCase().includes(query.toLowerCase())).join(', ') || 'None'}</p></div>
+            <Breadcrumbs items={[{ label: 'Gallery', href: '#start' }, { label: 'More controls' }]} />
+            <SegmentedControl label="Display density" options={[{ value: 'compact', label: 'Compact' }, { value: 'spacious', label: 'Spacious' }]} defaultValue="compact" />
+            <Pagination page={page} pageCount={3} onPageChange={setPage} />
+          </div>
+        </Example>
+        <Workshop />
         <footer>PROTO SPIKE <span> / </span> IDEAS ARE MEANT TO BE DISCUSSED.</footer>
       </div>
     </main>

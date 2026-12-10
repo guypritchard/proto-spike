@@ -1,0 +1,24 @@
+/* Controls are styled only within an explicitly proposed region. */
+[data-ux-proposed] .ps-button, [data-ux-proposed] .ps-input, [data-ux-proposed] .ps-tablist button {
+  box-sizing:border-box; font:inherit; color:#174c92; background:#fff; border:1px solid #6289b6; border-radius:2px; padding:.6rem .8rem;
+}
+[data-ux-proposed] .ps-button { cursor:pointer; min-height:44px; }
+[data-ux-proposed] .ps-button--primary { color:white; background:#1c519b; }
+[data-ux-proposed] .ps-button--quiet { border-style:dashed; background:transparent; }
+[data-ux-proposed] .ps-button:disabled { opacity:.5; cursor:not-allowed; }
+[data-ux-proposed] :is(.ps-button,.ps-input,.ps-check,.ps-switch,.ps-range,.ps-tablist button):focus-visible { outline:3px solid #b02a83; outline-offset:2px; }
+[data-ux-proposed] .ps-input { width:100%; max-width:30rem; }
+[data-ux-proposed] .ps-field { display:grid; gap:.35rem; margin-block:1rem; }
+[data-ux-proposed] .ps-field label { font-weight:700; }
+[data-ux-proposed] .ps-error { color:#a20c58; font-weight:700; }
+[data-ux-proposed] :is(.ps-check,.ps-switch,.ps-range) { accent-color:#1c519b; }
+[data-ux-proposed] .ps-card, [data-ux-proposed] .ps-alert { border:1px dashed #6289b6; background:#fff; padding:1rem; }
+[data-ux-proposed] .ps-badge { display:inline-block; border:1px dashed #b02a83; color:#8c1b64; padding:.15rem .45rem; font-size:.8em; }
+[data-ux-proposed] .ps-tablist { display:flex; gap:.3rem; flex-wrap:wrap; border-bottom:1px dashed #6289b6; }
+[data-ux-proposed] .ps-tablist button { cursor:pointer; min-height:44px; }
+[data-ux-proposed] .ps-tablist [aria-selected="true"] { background:#1c519b; color:white; }
+[data-ux-proposed] .ps-tabs > [role="tabpanel"] { padding:1rem 0; }
+[data-ux-proposed] .ps-dialog { color:#174c92; border:2px dashed #6289b6; max-width:min(32rem, calc(100vw - 3rem)); }
+[data-ux-proposed] .ps-dialog::backdrop { background:#102b4db3; }
+[data-ux-proposed] .ps-table { border-collapse:collapse; width:100%; text-align:left; }
+[data-ux-proposed] .ps-table :is(th,td) { border-bottom:1px dashed #6289b6; padding:.6rem; }

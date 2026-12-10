@@ -7,12 +7,16 @@
   "exports": {
     ".": "./dist/index.js",
     "./react": "./src/react.js",
+    "./controls": "./src/controls.js",
+    "./controls.css": "./src/controls.css",
     "./blueprint.css": "./dist/blueprint.css",
     "./discussion.css": "./dist/discussion.css"
   },
   "files": [
     "dist",
     "src/react.js",
+    "src/controls.js",
+    "src/controls.css",
     "skills",
     "README.md"
   ],

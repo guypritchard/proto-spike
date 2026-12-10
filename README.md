@@ -18,7 +18,7 @@ npm ci
 npm run demo
 ```
 
-Open the `/demo/` URL printed by Vite. Select a reviewer and save normally; then open UX notes, pick multiple elements, write a note and export JSON. `npm test` runs the targeted tests; `npm run build` generates the distributable. Node 20 or newer is recommended.
+Open `/demo/` for the review desk or [`/gallery/`](http://127.0.0.1:5173/gallery/) for the interactive controls and examples. Select a reviewer and save normally; then open UX notes, pick multiple elements, write a note and export JSON. `npm test` runs the targeted tests; `npm run build` generates the distributable. Node 20 or newer is recommended.
 
 For browser regression tests, run `npx playwright install chromium` once, then `npm run test:browser`. This starts a loopback-only Vite server and tests a synthetic React StrictMode fixture, not your application. Each test uses an isolated browser context and fixture-only data. CI runs the same Chromium tests; they do not replace the actual-host checks in the integration guide.
 
@@ -61,6 +61,14 @@ function Demo() {
 ```
 
 `enabled` defaults to false. Mount the component once; effects clean up on disable, option changes, unmount and React StrictMode remounts. Server rendering emits nothing; the overlay mounts client-side. Set `cssUrl` if asset handling requires it.
+
+### Optional React controls
+
+![Proto Spike controls gallery form examples](docs/images/proto-spike-gallery.png)
+
+Run `npm run demo` and open [the controls gallery](http://127.0.0.1:5173/gallery/) to try the examples.
+
+Import `Button`, `TextInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `Range`, `Field`, `Card`, `Badge`, `Alert`, `Tabs`, `Dialog` and `Table` from `proto-spike/controls`. Import both `proto-spike/blueprint.css` and `proto-spike/controls.css` and place controls in a `data-ux-proposed` region. They are independent of the overlay and ordinary React props and refs pass to native elements. `Button` defaults to `type="button"`; use `type="submit"` in forms. `Field` accepts `id`, `label`, `hint`, `error`, and a render function receiving control accessibility props. `Tabs` accepts `tabs` (`id`, `label`, `content`, optional `disabled`), `label`, `value`/`defaultValue`, and `onValueChange`. `Dialog` takes `open`, `onOpenChange`, and an accessible name; Escape and native close notify the owner. See the gallery for live examples. React remains an optional peer; the core module does not import it.
 
 ## Limitations and privacy
 

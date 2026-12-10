@@ -7,7 +7,7 @@ description: Integrate opt-in blueprint prototype styling and origin-local multi
 
 ## Retrieve
 
-Authenticate GitHub CLI with an account granted access to the private repository, then run `gh repo clone guypritchard/proto-spike`. Read its README and `docs/integration.md`; run `npm ci` and `npm run build`. Do not assume a public npm package. Respect host security and repository instructions.
+Clone the public repository with `git clone https://github.com/guypritchard/proto-spike.git`; repository writes require authorization. Read its README and `docs/integration.md`; run `npm ci` and `npm run build`. Do not assume a public npm package. Respect host security and repository instructions.
 
 ## Choose and integrate
 

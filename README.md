@@ -11,15 +11,19 @@ it is not a product workflow or approval system.
 
 ![Prototype panel with host-owned color and file controls](docs/images/proto-spike-panel.png)
 
-The gallery includes a prototype panel for host-owned controls. The screenshot
-is from the local prototype, not a promise of a hosted service.
+Explore the [Pages gallery](https://guypritchard.github.io/proto-spike/gallery/)
+and its [prototype panel](https://guypritchard.github.io/proto-spike/gallery/#prototype-panel)
+for host-owned controls. Check the
+[Pages workflow runs](https://github.com/guypritchard/proto-spike/actions/workflows/pages.yml)
+for deployment history.
 
 ## Retrieve and run
 
-This is a **private** repository; authenticate `gh` with an account authorized for it. No public npm release is assumed.
+The source repository is public; cloning over HTTPS does not require authentication.
+Repository writes require authorization. No public npm release is assumed.
 
 ```sh
-gh repo clone guypritchard/proto-spike
+git clone https://github.com/guypritchard/proto-spike.git
 cd proto-spike
 npm ci
 npm run demo
@@ -29,7 +33,7 @@ Open `/demo/` for the review desk or [`/gallery/`](http://127.0.0.1:5173/gallery
 
 For browser regression tests, run `npx playwright install chromium` once, then `npm run test:browser`. This starts a loopback-only Vite server and tests a synthetic React StrictMode fixture, not your application. Each test uses an isolated browser context and fixture-only data. CI runs the same Chromium tests; they do not replace the actual-host checks in the integration guide.
 
-For an existing app, install from an authenticated private clone (for example, `npm install /path/to/proto-spike` after running its build), or copy the built `dist/` assets into your local demo. Do not expose the tool in production unintentionally. See [integration](docs/integration.md) and [agent skill](docs/agent-skill.md).
+For an existing app, install from a local clone (for example, `npm install /path/to/proto-spike` after running its build), or copy the built `dist/` assets into your local demo. Do not expose the tool in production unintentionally. See [integration](docs/integration.md) and [agent skill](docs/agent-skill.md).
 
 CI builds an `npm-package` workflow artifact containing a `.tgz` and `pack.json`.
 An authorized repository user can download it from a successful workflow run
@@ -37,14 +41,12 @@ and install the downloaded file with `npm install ./proto-spike-<version>.tgz`.
 No npm registry publishing or GitHub Releases automation is configured; a
 release download should not be assumed. See [releasing](docs/releasing.md).
 
-The [static gallery build and guarded Pages workflow](docs/hosting.md) are
-prepared for a possible public gallery, not deployed or enabled. A Pages site
-may be public even if this repository is private; publication needs explicit
-owner approval.
+The [static gallery build and guarded Pages workflow](docs/hosting.md) publish
+to the configured Pages site when an approved manual workflow succeeds.
 
 ### Agent skill
 
-From an authenticated clone, retrieve and read
+From a public clone, retrieve and read
 [`skills/proto-spike/SKILL.md`](skills/proto-spike/SKILL.md). To install it
 for an agent that supports a skills directory, copy the complete
 `skills/proto-spike/` directory to that agent's configured skills location;
@@ -120,4 +122,4 @@ The semantic section forwards its ref and HTML props, including stable anchors a
 
 Notes stay in this origin's localStorage under `ux-proposal-discussions.v1.<proposal>`, not a backend. Export JSON for handoff before clearing site data or switching profiles. Exports can contain sensitive text and selectors: share deliberately. The picker supports multiple targets per thread; stable IDs and `data-ux-id` help selectors survive rerenders. It targets the top document, not iframe or shadow-root internals. Structural selectors can drift; paths omit query strings. Local storage can fail, and drafts are retained in the open session on save errors. See [integration](docs/integration.md) for host checks and caveats. The [original extension](research/README.md) can be tried without source changes.
 
-Private, all rights reserved; no open-source license grant is made.
+All rights reserved; public source visibility does not grant an open-source license.

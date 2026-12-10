@@ -1,0 +1,15 @@
+workflow: GitHubFlow/v1
+tag-prefix: '[v]'
+branches:
+  main:
+    mode: ContinuousDelivery
+    label: dev
+    increment: Patch
+    prevent-increment:
+      when-current-commit-tagged: true
+  pull-request:
+    label: pr
+  feature:
+    label: feature
+  unknown:
+    label: branch

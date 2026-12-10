@@ -2,17 +2,54 @@ name: CI
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: gittools/actions/gitversion/setup@v4.7.2
+        with:
+          versionSpec: '6.4.0'
+      - name: Calculate version
+        id: gitversion
+        uses: gittools/actions/gitversion/execute@v4.7.2
+      - name: Validate version and tag
+        run: node scripts/release-version.js
+        env:
+          PACKAGE_VERSION: ${{ steps.gitversion.outputs.semVer }}
+          CI_REF: ${{ github.ref }}
       - run: npm ci
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - name: Set workspace package version
+        run: npm version "$PACKAGE_VERSION" --no-git-tag-version --ignore-scripts
+        env:
+          PACKAGE_VERSION: ${{ steps.gitversion.outputs.semVer }}
+      - name: Pack once and verify
+        run: |
+          mkdir -p artifacts
+          npm pack --json --pack-destination artifacts > artifacts/pack.json
+          node scripts/verify-pack.js
+        env:
+          PACKAGE_VERSION: ${{ steps.gitversion.outputs.semVer }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: |
+            artifacts/*.tgz
+            artifacts/pack.json
+          if-no-files-found: error

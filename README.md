@@ -24,6 +24,8 @@ For browser regression tests, run `npx playwright install chromium` once, then `
 
 For an existing app, install from an authenticated private clone (for example, `npm install /path/to/proto-spike` after running its build), or copy the built `dist/` assets into your local demo. Do not expose the tool in production unintentionally. See [integration](docs/integration.md) and [agent skill](docs/agent-skill.md).
 
+CI package artifacts and the versioning policy are described in [releasing](docs/releasing.md); no registry publishing is configured.
+
 ## Plain JavaScript
 
 ```js

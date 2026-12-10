@@ -40,12 +40,26 @@ export async function publishRelease({ version, ref, commit, directory = 'artifa
   try {
     release = JSON.parse(run('gh', ['api', `repos/{owner}/{repo}/releases/tags/${tag}`]));
   } catch (error) {
-    if (!String(error.stderr || '').includes('HTTP 404')) throw error;
-    checkTag();
-    run('gh', ['release', 'create', tag, '--verify-tag', '--draft', '--generate-notes', '--target', commit, '--title', tag]);
-    release = JSON.parse(run('gh', ['api', `repos/{owner}/{repo}/releases/tags/${tag}`]));
+    if (!/\bHTTP 404\b/.test(String(error.stderr || ''))) throw error;
+    // GitHub's tag endpoint omits drafts, even for authenticated owners.
+    const pages = JSON.parse(run('gh', ['api', '--paginate', '--slurp', 'repos/{owner}/{repo}/releases?per_page=100']));
+    if (!Array.isArray(pages) || pages.some(page => !Array.isArray(page))) {
+      throw new Error('Invalid releases listing from API');
+    }
+    const matches = pages.flat().filter(item => item.tag_name === tag);
+    if (matches.length > 1) throw new Error('Multiple releases found for tag');
+    release = matches[0];
+    if (!release) {
+      checkTag();
+      release = JSON.parse(run('gh', ['api', '--method', 'POST', 'repos/{owner}/{repo}/releases',
+        '-f', `tag_name=${tag}`, '-f', `target_commitish=${commit}`, '-f', `name=${tag}`,
+        '-F', 'draft=true', '-F', 'generate_release_notes=true']));
+      if (release.draft !== true) throw new Error('Created release is not a draft');
+    }
   }
-  if (release.tag_name !== tag || release.prerelease) throw new Error('Existing release tag or prerelease status does not match');
+  if (release.tag_name !== tag || release.prerelease !== false || typeof release.draft !== 'boolean') {
+    throw new Error('Existing release tag or release status does not match');
+  }
   if (!Array.isArray(release.assets)) throw new Error('Release assets missing from API response');
   if (release.assets.some(asset => asset.name.endsWith('.tgz') && asset.name !== result.filename)) {
     throw new Error('Existing release contains a different package tarball');

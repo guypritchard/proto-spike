@@ -94,10 +94,15 @@ describe('GitHub release publishing', () => {
       calls.push([program, ...args]);
       if (program === 'git') return remote;
       if (args[0] === 'api') {
-        if (!current) { const error = new Error('not found'); error.stderr = 'HTTP 404'; throw error; }
+        if (args.includes('--method')) {
+          if (current) throw new Error('Release already exists');
+          current = { tag_name: 'v1.2.3', draft: true, prerelease: false, assets: [] };
+          return JSON.stringify(current);
+        }
+        if (args.includes('--paginate')) return JSON.stringify([[], current ? [current] : []]);
+        if (!current || current.draft) { const error = new Error('not found'); error.stderr = 'HTTP 404'; throw error; }
         return JSON.stringify(current);
       }
-      if (args[1] === 'create') current = { tag_name: 'v1.2.3', draft: true, prerelease: false, assets: [] };
       if (args[1] === 'download') {
         const filename = args[args.indexOf('--pattern') + 1];
         const dest = args[args.indexOf('--dir') + 1];
@@ -117,7 +122,9 @@ describe('GitHub release publishing', () => {
     try {
       await invoke(f);
       expect(f.calls.filter(c => c[2] === 'upload')).toHaveLength(2);
-      expect(f.calls.findIndex(c => c[2] === 'create')).toBeLessThan(f.calls.findIndex(c => c[2] === 'upload'));
+      expect(f.calls.findIndex(c => c.includes('POST'))).toBeLessThan(f.calls.findIndex(c => c[2] === 'upload'));
+      expect(f.calls.filter(c => c.some(arg => arg.includes('/releases/tags/')))).toHaveLength(1);
+      expect(f.calls.find(c => c.includes('POST'))).toEqual(expect.arrayContaining(['draft=true', 'generate_release_notes=true']));
       expect(f.calls.at(-1)).toContain('--draft=false');
     } finally { await cleanup(f); }
   });
@@ -126,6 +133,8 @@ describe('GitHub release publishing', () => {
     base.assets = [{ name: f.name, bytes: f.bytes }];
     try {
       await invoke(f);
+      expect(f.calls.some(c => c.includes('--paginate') && c.includes('--slurp'))).toBe(true);
+      expect(f.calls.some(c => c.includes('POST'))).toBe(false);
       expect(f.calls.filter(c => c[2] === 'upload')).toHaveLength(1);
       expect(f.calls.at(-1)).toContain('--draft=false');
     } finally { base.assets = []; await cleanup(f); }
@@ -157,6 +166,32 @@ describe('GitHub release publishing', () => {
         if (program === 'git') return tagLine;
         throw new Error('HTTP 403');
       } })).rejects.toThrow('HTTP 403');
+    } finally { await cleanup(f); }
+  });
+  it('does not create a release when draft listing fails or is malformed', async () => {
+    const f = await fixture(null);
+    try {
+      for (const listing of ['error', '{}']) {
+        const run = (program, args) => {
+          if (args.includes('--paginate')) {
+            if (listing === 'error') throw new Error('listing HTTP 403');
+            return listing;
+          }
+          return f.run(program, args);
+        };
+        await expect(invoke({ ...f, run })).rejects.toThrow(listing === 'error' ? 'listing HTTP 403' : 'Invalid releases listing');
+      }
+      expect(f.calls.some(c => c.includes('POST'))).toBe(false);
+    } finally { await cleanup(f); }
+  });
+  it('rejects a malformed creation response before uploading', async () => {
+    const f = await fixture(null);
+    try {
+      const run = (program, args) => args.includes('POST')
+        ? JSON.stringify({ tag_name: 'v1.2.3', draft: false, prerelease: false, assets: [] })
+        : f.run(program, args);
+      await expect(invoke({ ...f, run })).rejects.toThrow('Created release is not a draft');
+      expect(f.calls.some(c => c[2] === 'upload' || c[2] === 'edit')).toBe(false);
     } finally { await cleanup(f); }
   });
   it('rejects tampered downloaded archives and unexpected release tarballs', async () => {

@@ -3,10 +3,11 @@ import { validateVersion } from '../scripts/release-version.js';
 import { validatePack } from '../scripts/verify-pack.js';
 import { publishRelease, validateRelease, validateRemoteTag } from '../scripts/publish-release.js';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { execFileSync, execSync } from 'node:child_process';
 
 describe('release version policy', () => {
   it('accepts prereleases for branches and exact stable tags', () => {
@@ -21,6 +22,46 @@ describe('release version policy', () => {
       ['1.2.3+meta', 'refs/heads/main'], ['1.2.3-dev.01', 'refs/heads/main'],
       ['1.2.3', ''],
     ]) expect(() => validateVersion(version, ref)).toThrow();
+  });
+});
+
+describe('CI package version stamping', () => {
+  it('stamps same and changed versions without running scripts or creating tags', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'version-test-'));
+    try {
+      const pkg = {
+        name: 'version-fixture', version: '0.1.0',
+        scripts: Object.fromEntries(['preversion', 'version', 'postversion'].map(name =>
+          [name, `node -e "require('fs').writeFileSync('${name}-ran', 'yes')"`])),
+      };
+      const lock = { name: pkg.name, version: pkg.version, lockfileVersion: 3,
+        requires: true, packages: { '': { name: pkg.name, version: pkg.version } } };
+      await writeFile(join(directory, 'package.json'), JSON.stringify(pkg));
+      await writeFile(join(directory, 'package-lock.json'), JSON.stringify(lock));
+      const git = (...args) => execFileSync('git', args, { cwd: directory, encoding: 'utf8' });
+      git('init');
+      git('add', 'package.json', 'package-lock.json');
+      git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.com', 'commit', '-m', 'fixture');
+      git('tag', 'existing');
+
+      const workflow = await readFile('.github/workflows/ci.yml', 'utf8');
+      const command = workflow.match(/^\s*run: (npm version .+)$/m)?.[1];
+      expect(command).toBeDefined();
+      for (const version of ['0.1.0', '0.2.0']) {
+        execSync(command.replace('"$PACKAGE_VERSION"', version), { cwd: directory });
+        const stampedPackage = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'));
+        const stampedLock = JSON.parse(await readFile(join(directory, 'package-lock.json'), 'utf8'));
+        expect(stampedPackage.version).toBe(version);
+        expect(stampedLock.version).toBe(version);
+        expect(stampedLock.packages[''].version).toBe(version);
+        expect(git('tag', '--list').trim()).toBe('existing');
+        for (const name of ['preversion', 'version', 'postversion']) {
+          await expect(access(join(directory, `${name}-ran`))).rejects.toThrow();
+        }
+      }
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 });
 

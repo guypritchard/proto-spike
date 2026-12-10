@@ -44,7 +44,7 @@ jobs:
       - run: npm run build:gallery
       - run: npm run test:gallery
       - name: Set workspace package version
-        run: npm version "$PACKAGE_VERSION" --no-git-tag-version --ignore-scripts
+        run: npm version "$PACKAGE_VERSION" --no-git-tag-version --ignore-scripts --allow-same-version
         env:
           PACKAGE_VERSION: ${{ steps.gitversion.outputs.semVer }}
       - name: Pack once and verify
